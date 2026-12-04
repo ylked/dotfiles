@@ -2,11 +2,9 @@ export DOTFILES_DIR="${${(%):-%x}:A:h}"
 
 source "$DOTFILES_DIR/exports.zsh"
 
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+if [[ -f $DOTFILES_DIR/local.zsh ]]; then
+  source $DOTFILES_DIR/local.zsh
 fi
-
-source "$DOTFILES_DIR/aliases.zsh"
 
 if [[ -f $DOTFILES_DIR/.env ]]; then
   set -a
@@ -14,12 +12,12 @@ if [[ -f $DOTFILES_DIR/.env ]]; then
   set +a
 fi
 
-if [[ -f $DOTFILES_DIR/local.zsh ]]; then
-  source $DOTFILES_DIR/local.zsh
-fi
-
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init zsh --cmd cd)"
+if command -v nvim >/dev/null 2>&1; then
+    export EDITOR=nvim
+elif command -v vim >/dev/null 2>&1; then
+    export EDITOR=vim
+else
+    export EDITOR=vi
 fi
 
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting docker)
@@ -27,6 +25,12 @@ plugins=(git zsh-autosuggestions zsh-syntax-highlighting docker)
 export ZSH="$HOME/.oh-my-zsh"
 source $ZSH/oh-my-zsh.sh
 
+# After oh-my-zsh: zoxide registers its `cd` completion with compdef, which
+# only exists once oh-my-zsh has run compinit.
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh --cmd cd)"
+fi
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# Sourced last: oh-my-zsh hard-overrides aliases such as `ls`, so our
+# definitions have to come after it to survive.
+source "$DOTFILES_DIR/aliases.zsh"

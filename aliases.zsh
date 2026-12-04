@@ -2,7 +2,7 @@ alias cdma='cd ~/dev/epfl/ma/ma3'
 
 alias reload='source ~/.zshrc'
 
-alias zshconfig='nvim ~/.zshrc && source ~/.zshrc'
+alias zshconfig="$EDITOR ~/.zshrc && source ~/.zshrc"
 alias lg='lazygit'
 alias plantuml='java -jar /Users/ylked/scripts/plantuml.jar'
 alias publicip='curl ifcfg.me'
@@ -15,11 +15,19 @@ if command -v bat >/dev/null 2>&1; then
 fi
 
 if command -v eza >/dev/null 2>&1; then
-  alias ls='eza'
+  alias ls='eza --icons=always --color=always'
 fi
 
 if command -v colorls >/dev/null 2>&1; then
   alias ls='colorls'
+fi
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias ccopy='pbcopy'
+  alias cpaste='pbpaste'
+elif [[ "$OSTYPE" == linux* ]]; then
+  alias ccopy='wl-copy'
+  alias cpaste='wl-paste'
 fi
 
 
@@ -39,4 +47,3 @@ function newpath(){
     reload
   fi
 }
-
